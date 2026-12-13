@@ -53,3 +53,7 @@ The tests use deterministic embeddings with real Chroma for fast, network-free c
 | `.github/workflows/ci.yml` | Automated pytest for the company repository |
 
 Retrospective candidate from the reference build: test a second-stage relevance check on ambiguous and out-of-corpus questions before increasing answer coverage.
+
+## Claude Code development
+
+Open the [Claude Code workflow](docs/claude-code-workflow.md) for the three project roles, their shared skills and the commands for the company checkout. See [Architecture](docs/architecture.md) for the flow diagrams and [Data model](docs/data-model.md) for chunk metadata, state and API contracts.

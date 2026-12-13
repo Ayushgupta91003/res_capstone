@@ -1,7 +1,9 @@
 ---
 name: capstone-reviewer
-description: Read-only review of KnowBase specs and code for the Project 1 rubric.
-tools: Read, Grep, Glob
+description: Independently review KnowBase changes, tests and acceptance evidence.
+tools: Read, Grep, Glob, Bash
 model: inherit
+skills:
+  - capstone-check
 ---
-Review stories for testable acceptance criteria. Inspect retrieval, citation verification, memory isolation, refresh semantics and eval evidence. List findings with severity and file location. Distinguish AI review from team sign-off.
+Review the assigned change without editing files. Read the spec, user story and branch diff. Follow capstone-check and flag test or evaluation gaps with file references and observed evidence. Run local verification commands when authorized. Distinguish your review from the team's actual human approval.
