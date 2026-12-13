@@ -1,0 +1,12 @@
+fastapi>=0.115,<1
+uvicorn>=0.34,<1
+langchain-chroma>=0.2,<2
+langchain-anthropic>=0.3,<2
+langchain-text-splitters>=0.3,<2
+fastembed>=0.6,<1
+pypdf>=5,<8
+beautifulsoup4>=4.13,<5
+pytest>=8,<10
+httpx>=0.28,<1
+reportlab>=4,<5
+markdown>=3.7,<4

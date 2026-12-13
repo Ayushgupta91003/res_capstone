@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KnowBase</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f7f6;color:#182d28;font:16px system-ui}
+main{max-width:800px;margin:auto;padding:clamp(20px,5vw,66px) 22px}
+header{border-bottom:1px solid #d3dfdb;margin-bottom:24px}h1{font-size:3rem;letter-spacing:-.07em;margin:0}
+p{line-height:1.55}small,#status{color:#47645b}form,article{background:white;padding:20px;border:1px solid #d3dfdb;border-radius:12px;margin:14px 0}
+textarea{display:block;width:100%;min-height:94px;margin:7px 0 14px;resize:vertical}
+textarea,select,button{font:inherit;border:1px solid #849f96;border-radius:6px;padding:8px}
+button{background:#124b3e;color:white;cursor:pointer}.secondary{background:white;color:#124b3e}
+.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center}article h2{font-size:1rem;margin:0}
+article p{white-space:pre-wrap}a{color:#124b3e}
+</style>
+<main>
+<header><h1>KnowBase</h1><p>Ask the FastAPI tutorial and see the source behind each answer.</p></header>
+<div class="controls"><button class="secondary" id="new">New session</button><button class="secondary" id="refresh">Refresh index</button><a href="/docs">API docs</a></div>
+<p id="status" role="status"></p>
+<form id="ask"><label for="question">Question</label>
+<textarea id="question" required minlength="3" maxlength="1000" placeholder="Which HTTP method marks a CORS preflight request?"></textarea>
+<div class="controls"><label for="format">Source format</label><select id="format">
+<option value="">All formats</option><option value="md">Markdown</option><option value="pdf">PDF</option><option value="html">HTML</option><option value="txt">Text</option>
+</select><button id="send">Ask</button></div></form>
+<section id="answers" aria-live="polite"></section>
+</main>
+<script>
+let session = crypto.randomUUID();
+const byId = id => document.getElementById(id);
+const status = byId("status");
+const output = byId("answers");
+async function post(url, payload) {
+  const response = await fetch(url, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(payload)});
+  if (!response.ok) throw Error("Request failed (" + response.status + ").");
+  return response.json();
+}
+byId("new").onclick = () => {
+  session = crypto.randomUUID();
+  output.replaceChildren();
+  status.textContent = "New session started.";
+  byId("question").focus();
+};
+byId("refresh").onclick = async () => {
+  byId("refresh").disabled = true;
+  status.textContent = "Refreshing the index…";
+  try {
+    const data = await post("/reindex", {});
+    status.textContent = "Indexed " + data.documents + " files and " + data.chunks + " chunks.";
+  } catch (error) { status.textContent = error.message; }
+  finally { byId("refresh").disabled = false; }
+};
+byId("ask").onsubmit = async event => {
+  event.preventDefault();
+  const requestSession = session;
+  const question = byId("question").value.trim();
+  byId("send").disabled = true;
+  status.textContent = "Searching the tutorial…";
+  try {
+    const data = await post("/ask", {question, session_id:session, format:byId("format").value || null});
+    if (session !== requestSession) return;
+    const card = document.createElement("article");
+    const title = document.createElement("h2");
+    title.textContent = question;
+    const answer = document.createElement("p");
+    answer.textContent = data.answer;
+    const citation = document.createElement("small");
+    const source = data.citation;
+    citation.textContent = source ? [source.source, source.section, source.page ? "Page " + source.page : "", data.mode].filter(Boolean).join(" · ") : data.mode;
+    card.append(title, answer, citation);
+    output.prepend(card);
+    status.textContent = data.mode === "claude-unavailable" ? "Claude did not respond. Check the server configuration." : "";
+  } catch (error) { status.textContent = error.message; }
+  finally { byId("send").disabled = false; }
+};
+</script>
+</html>
